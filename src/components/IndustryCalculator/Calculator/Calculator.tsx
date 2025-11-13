@@ -3,11 +3,17 @@ import CustomSelect, {
   ISelectItem,
 } from "../../Shared/CustomSelect/CustomSelect";
 import { Input } from "../../ui/input";
-import { industries, strategies } from "./types";
+import { getCalculation, industries, strategies } from "./types";
 import {
+  handleChangeAverageCostOfUnplannedRepairs,
+  handleChangeAverageCostOfWaste,
+  handleChangeAverageCostPerHour,
+  handleChangeExpectedRatioOfRepairs,
   handleChangeIndustry,
   handleChangeMaintenanceStrategy,
   handleChangeRotatingAssets,
+  InsdustryItem,
+  MaintenanceStrategyItem,
 } from "@/lib/store/calculator/calculatorSlice";
 import { ChangeEvent } from "react";
 
@@ -16,11 +22,23 @@ const Calculator = () => {
     useAppSelector((state) => state.calculator);
   const dispatch = useAppDispatch();
 
-  const handleChangeIndustrySelect = (industry: ISelectItem) => {
+  const handleChangeIndustrySelect = (industry: InsdustryItem) => {
     dispatch(handleChangeIndustry(industry));
+    dispatch(
+      handleChangeAverageCostOfUnplannedRepairs(
+        industry.averageCostOfUnplannedRepairs
+      )
+    );
+    dispatch(handleChangeAverageCostPerHour(industry.averageCostPerHour));
+    dispatch(handleChangeAverageCostOfWaste(industry.averageCostOfWaste));
+    dispatch(
+      handleChangeExpectedRatioOfRepairs(industry.expectedRatioOfRepairs)
+    );
   };
 
-  const handleChangeMaintenanceSelect = (maintenance: ISelectItem) => {
+  const handleChangeMaintenanceSelect = (
+    maintenance: MaintenanceStrategyItem
+  ) => {
     dispatch(handleChangeMaintenanceStrategy(maintenance));
   };
 
@@ -32,7 +50,7 @@ const Calculator = () => {
 
   return (
     <form className="flex flex-col gap-4">
-      <CustomSelect
+      <CustomSelect<InsdustryItem>
         title="Industry"
         items={industries}
         value={industry.value}
@@ -49,7 +67,7 @@ const Calculator = () => {
           placeholder="Number"
         />
       </label>
-      <CustomSelect
+      <CustomSelect<MaintenanceStrategyItem>
         title="Current Maintenance Strategy"
         items={strategies}
         value={maintenanceStrategy.value}

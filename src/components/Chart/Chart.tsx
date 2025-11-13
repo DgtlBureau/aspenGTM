@@ -1,5 +1,4 @@
-// components/SavingsLineChart.tsx
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -14,6 +13,11 @@ import {
   ChartData,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
+import { useAppSelector } from "@/lib/store/hooks";
+import {
+  auguryMachineHealthDiagnosisSuccessRateOfAugury,
+  getCalculation,
+} from "../IndustryCalculator/Calculator/types";
 
 ChartJS.register(
   CategoryScale,
@@ -26,14 +30,90 @@ ChartJS.register(
   Filler
 );
 
-interface SavingsLineChartProps {
-  className?: string;
-}
+const formatAxisCurrency = (value: number): string => {
+  if (value >= 1000000000) {
+    return `$${(value / 1000000000).toFixed(1)}B`;
+  } else if (value >= 1000000) {
+    return `$${(value / 1000000).toFixed(1)}M`;
+  } else if (value >= 1000) {
+    return `$${(value / 1000).toFixed(1)}K`;
+  } else {
+    return `$${value.toFixed(0)}`;
+  }
+};
 
-const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
-  className = "",
-}) => {
+const formatTooltipCurrency = (value: number): string => {
+  if (value >= 1000000) {
+    return `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  } else {
+    return `$${value.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+};
+
+const getStepSize = (maxValue: number): number => {
+  if (maxValue >= 1000000000) {
+    return 500000000;
+  } else if (maxValue >= 100000000) {
+    return 100000000;
+  } else if (maxValue >= 10000000) {
+    return 25000000;
+  } else if (maxValue >= 1000000) {
+    return 5000000;
+  } else if (maxValue >= 100000) {
+    return 250000;
+  } else {
+    return 50000;
+  }
+};
+
+const SavingsLineChart: React.FC = ({}) => {
+  const {
+    numberRotatingAssets,
+    maintenanceStrategy,
+    expectedRatioOfRepairs,
+    averageCostOfUnplannedRepairs,
+    averageCostPerHour,
+    averageCostOfWaste,
+  } = useAppSelector((state) => state.calculator);
+
+  const { projectedReductionInAnnualCosts: auguryTotal } = getCalculation(
+    auguryMachineHealthDiagnosisSuccessRateOfAugury,
+    numberRotatingAssets,
+    expectedRatioOfRepairs,
+    averageCostPerHour,
+    averageCostOfUnplannedRepairs,
+    averageCostOfWaste
+  );
+
+  const { projectedReductionInAnnualCosts: otherTotal } = getCalculation(
+    maintenanceStrategy.auguryMachineHealthDiagnosisSuccessRate,
+    numberRotatingAssets,
+    expectedRatioOfRepairs,
+    averageCostPerHour,
+    averageCostOfUnplannedRepairs,
+    averageCostOfWaste
+  );
+
+  const getTotalByYear = (amount: number, years: number) => {
+    return Array.from(Array(years + 1)).map((_, index) => {
+      return index * amount;
+    });
+  };
+
+  const auguryTotalChartData = getTotalByYear(auguryTotal, 3);
+  const otherTotalChartData = getTotalByYear(otherTotal, 3);
+
+  const allDataPoints = [...auguryTotalChartData, ...otherTotalChartData];
+  const maxValue = Math.max(...allDataPoints);
+  const stepSize = getStepSize(maxValue);
+
+  const maxYValue = maxValue * 1.2;
+
   const options: ChartOptions<"line"> = {
+    responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
@@ -57,7 +137,10 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
         cornerRadius: 6,
         callbacks: {
           label: function (context) {
-            return `${context.dataset.label}: $${context.parsed.y}M`;
+            const value = context.parsed.y;
+            return `${context.dataset.label}: ${formatTooltipCurrency(
+              Number(value)
+            )}`;
           },
         },
       },
@@ -65,12 +148,12 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
     scales: {
       y: {
         beginAtZero: true,
-        max: 25,
+        max: maxYValue,
         ticks: {
           callback: function (value) {
-            return `$${value} M`;
+            return formatAxisCurrency(Number(value));
           },
-          stepSize: 5,
+          stepSize: stepSize,
           color: "#6b7280",
           font: {
             family: "Inter, sans-serif",
@@ -92,7 +175,6 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
         },
       },
     },
-    // Add these for better responsive behavior
     layout: {
       padding: {
         left: 0,
@@ -108,7 +190,7 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
     datasets: [
       {
         label: "Augury",
-        data: [0, 8.5, 15.2, 21.2],
+        data: auguryTotalChartData,
         borderColor: "#1f2937",
         backgroundColor: "rgba(31, 41, 55, 0.1)",
         borderWidth: 3,
@@ -121,8 +203,9 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
         fill: true,
       },
       {
-        label: "Threshold System",
-        data: [0, 4.2, 12.5, 5.8],
+        label: "Other strategy",
+        borderDash: [5, 5],
+        data: otherTotalChartData,
         borderColor: "#6b7280",
         backgroundColor: "rgba(107, 114, 128, 0.1)",
         borderWidth: 3,
@@ -137,7 +220,11 @@ const SavingsLineChart: React.FC<SavingsLineChartProps> = ({
     ],
   };
 
-  return <Line className="w-full" options={options} data={data} />;
+  return (
+    <div className="w-full h-full">
+      <Line options={options} data={data} />
+    </div>
+  );
 };
 
 export default SavingsLineChart;

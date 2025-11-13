@@ -2,13 +2,31 @@ import { ISelectItem } from "@/components/Shared/CustomSelect/CustomSelect";
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-type InsdustryItem = ISelectItem;
-type MaintenanceStrategyItem = ISelectItem;
+export interface InsdustryItem extends ISelectItem {
+  averageCostPerHour: number;
+  averageCostOfUnplannedRepairs: number;
+  averageCostOfWaste: number;
+  expectedRatioOfRepairs: number;
+}
+export interface MaintenanceStrategyItem extends ISelectItem {
+  auguryMachineHealthDiagnosisSuccessRate: number;
+}
 
-const emptyItem: ISelectItem = {
+const emptyIndustry: InsdustryItem = {
   id: null,
   value: "",
   display_name: "",
+  averageCostPerHour: 0,
+  averageCostOfUnplannedRepairs: 0,
+  averageCostOfWaste: 0,
+  expectedRatioOfRepairs: 0,
+};
+
+const emptyMaintenance: MaintenanceStrategyItem = {
+  id: null,
+  value: "",
+  display_name: "",
+  auguryMachineHealthDiagnosisSuccessRate: 0,
 };
 
 export interface CounterState {
@@ -23,8 +41,8 @@ export interface CounterState {
 }
 
 const initialState: CounterState = {
-  industry: emptyItem,
-  maintenanceStrategy: emptyItem,
+  industry: emptyIndustry,
+  maintenanceStrategy: emptyMaintenance,
   numberRotatingAssets: 0,
 
   averageCostPerHour: 0,

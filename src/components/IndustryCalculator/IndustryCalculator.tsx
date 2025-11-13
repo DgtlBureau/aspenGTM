@@ -1,8 +1,123 @@
+import { useAppSelector } from "@/lib/store/hooks";
 import SavingsChart from "../Chart/Chart";
 import Calculator from "./Calculator/Calculator";
 import IndustryDefaults from "./IndustryDefaults/IndustryDefaults";
+import { getCalculation } from "./Calculator/types";
+import { Button } from "../ui/button";
+import React, { useState } from "react";
 
 const IndustryCalculator = () => {
+  const {
+    numberRotatingAssets,
+    maintenanceStrategy,
+    expectedRatioOfRepairs,
+    averageCostOfUnplannedRepairs,
+    averageCostPerHour,
+    averageCostOfWaste,
+  } = useAppSelector((state) => state.calculator);
+
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
+  const {
+    expectedNumberOfUnplannedRepairsAnnually,
+    avoidedNumberOfUnplannedRepairsAnnually,
+    meanTimeToRepairPerUnplannedIncidentHours,
+    expectedHoursOfUnplannedDowntime,
+    expectedHoursOfUnplannedDowntimeAvoided,
+    annualCostOfLostProduction,
+    reductionOfAnnualCostOfLostProduction,
+    expectedAnnualCostOfRepairs,
+    reductionOfExpectedAnnualCostOfRepairs,
+    annualCostOfProductWasteAndCleanup,
+    avoidedAnnualCostOfProductWasteAndCleanup,
+    directAnnualCostOfUnplannedDowntime,
+    projectedReductionInAnnualCosts,
+  } = getCalculation(
+    maintenanceStrategy.auguryMachineHealthDiagnosisSuccessRate,
+    numberRotatingAssets,
+    expectedRatioOfRepairs,
+    averageCostPerHour,
+    averageCostOfUnplannedRepairs,
+    averageCostOfWaste
+  );
+
+  const handleToggleDetails = () => {
+    setIsDetailsOpen((prevState) => !prevState);
+  };
+
+  const calculationData = [
+    {
+      id: 1,
+      name: "Number of assets:",
+      value: numberRotatingAssets,
+    },
+    {
+      id: 2,
+      name: "Expected number of unplanned repairs annually:",
+      value: expectedNumberOfUnplannedRepairsAnnually,
+    },
+    {
+      id: 3,
+      name: "Avoided number of unplanned repairs annually:",
+      value: avoidedNumberOfUnplannedRepairsAnnually,
+    },
+    {
+      id: 4,
+      name: "Mean time to repair per unplanned incident (hours):",
+      value: meanTimeToRepairPerUnplannedIncidentHours,
+    },
+    {
+      id: 5,
+      name: "Expected hours of unplanned downtime:",
+      value: expectedHoursOfUnplannedDowntime,
+    },
+    {
+      id: 6,
+      name: "Expected hours of unplanned downtime avoided:",
+      value: expectedHoursOfUnplannedDowntimeAvoided,
+    },
+    {
+      id: 7,
+      name: "Annual cost of lost production:",
+      value: `${annualCostOfLostProduction}$`,
+    },
+    {
+      id: 8,
+      name: "Reduction of annual cost of lost production:",
+      value: `${reductionOfAnnualCostOfLostProduction}$`,
+    },
+    {
+      id: 9,
+      name: "Expected annual cost of repairs:",
+      value: `${expectedAnnualCostOfRepairs}$`,
+    },
+    {
+      id: 10,
+      name: "Reduction of expected annual cost of repairs:",
+      value: `${reductionOfExpectedAnnualCostOfRepairs}$`,
+    },
+    {
+      id: 11,
+      name: "Annual cost of product waste & cleanup:",
+      value: `${annualCostOfProductWasteAndCleanup}$`,
+    },
+    {
+      id: 12,
+      name: "Avoided annual cost of product waste & cleanup:",
+      value: `${avoidedAnnualCostOfProductWasteAndCleanup}$`,
+    },
+    {
+      id: 13,
+      name: "Direct annual costs of unplanned downtime:",
+      value: `${directAnnualCostOfUnplannedDowntime}$`,
+    },
+    {
+      id: 14,
+      name: "Projected reduction in annual costs:",
+      value: `${projectedReductionInAnnualCosts}$`,
+    },
+  ];
+
   return (
     <div className="p-8">
       <main className="flex gap-8 max-w-[1920px] mx-auto ">
@@ -16,6 +131,29 @@ const IndustryCalculator = () => {
           </div>
         </section>
       </main>
+      <Button
+        onClick={handleToggleDetails}
+        className="font-light w-full bg-neutral-700 mt-5"
+      >
+        {isDetailsOpen ? "Hide details 	↑" : "Expand details ↓"}
+      </Button>
+      {isDetailsOpen && (
+        <>
+          <h4 className="font-medium text-2xl mt-5">
+            {maintenanceStrategy.display_name}
+          </h4>
+          <section className="grid grid-cols-2 mt-2 bg-neutral-200 gap-px border border-neutral-200">
+            {calculationData.map((item) => {
+              return (
+                <React.Fragment key={item.id}>
+                  <span className="bg-white p-2">{item.name}</span>
+                  <span className="bg-white p-2">{item.value}</span>
+                </React.Fragment>
+              );
+            })}
+          </section>
+        </>
+      )}
     </div>
   );
 };

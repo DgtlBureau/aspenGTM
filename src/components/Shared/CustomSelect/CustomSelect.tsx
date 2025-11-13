@@ -12,29 +12,27 @@ export interface ISelectItem {
   display_name: string;
 }
 
-interface ICustomSelectProps {
+interface ICustomSelectProps<T extends ISelectItem> {
   title: string;
-  items: ISelectItem[];
+  items: T[];
   placeholder: string;
   required?: boolean;
   value: string;
-  onChange: (value: ISelectItem) => void;
+  onChange: (value: T) => void;
 }
 
-const CustomSelect = ({
+const CustomSelect = <T extends ISelectItem>({
   items = [],
   placeholder = "Select",
   title = placeholder,
   required = false,
   value,
   onChange,
-}: ICustomSelectProps) => {
-  const handleChange = (value: string) => {
-    const itemObject: ISelectItem | undefined = items.find(
-      (item) => item.value === value
-    );
-    console.log("found", itemObject);
-    if (itemObject?.id) {
+}: ICustomSelectProps<T>) => {
+  const handleChange = (selectedValue: string) => {
+    const itemObject = items.find((item) => item.value === selectedValue);
+
+    if (itemObject && itemObject.id !== null) {
       onChange(itemObject);
     }
   };

@@ -1,9 +1,9 @@
 "use client";
 
-import IndustryCalculator from "@/components/IndustryCalculator/IndustryCalculator";
 import { Provider } from "react-redux";
 import { AppStore, makeStore } from "@/lib/store/store";
 import { useRef } from "react";
+import Layout from "@/components/Layout/Layout";
 
 export default function Home() {
   const storeRef = useRef<AppStore | null>(null);
@@ -13,7 +13,7 @@ export default function Home() {
 
   return (
     <Provider store={storeRef.current}>
-      <IndustryCalculator />
+      <Layout />
     </Provider>
   );
 }
