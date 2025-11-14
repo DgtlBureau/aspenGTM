@@ -302,6 +302,22 @@ export const getCalculation = (
     numberOfAssets * (ratioOfRepairs / 100);
   const expectedResponseRate = 0.9;
 
+  const licensePrice = 1400;
+  const licensePercent = 0.015;
+
+  const customizationCost = 70000;
+  const dataMigrationCost = 20000;
+  const integrationCost = 40000;
+  const employeeTraining = 20000;
+  const technicalSupport = 70000;
+
+  const allCosts =
+    customizationCost +
+    dataMigrationCost +
+    integrationCost +
+    employeeTraining +
+    technicalSupport;
+
   const avoidedNumberOfUnplannedRepairsAnnually = Math.round(
     expectedNumberOfUnplannedRepairsAnnually *
       expectedResponseRate *
@@ -347,6 +363,37 @@ export const getCalculation = (
     expectedResponseRate * successRate * directAnnualCostOfUnplannedDowntime
   );
 
+  const getNetBenefitByYears = () => {
+    const array = [1, 2, 3];
+    let currentYear = licensePrice * numberOfAssets;
+    let currentYearNet = projectedReductionInAnnualCosts;
+    return array.map((_, index) => {
+      if (index) {
+        currentYear = currentYear + licensePercent * currentYear;
+        currentYearNet = currentYearNet * 1.03;
+        return {
+          softwareCost: currentYear,
+          servicesCost: technicalSupport,
+          total: currentYear + technicalSupport,
+
+          auguryCashable: currentYearNet,
+          netBenefit: technicalSupport,
+        };
+      } else {
+        return {
+          softwareCost: currentYear,
+          servicesCost: allCosts,
+          total: currentYear + allCosts,
+
+          auguryCashable: Math.round(currentYearNet),
+          netBenefit: allCosts,
+        };
+      }
+    });
+  };
+
+  const benefitsByYear = getNetBenefitByYears();
+
   return {
     expectedNumberOfUnplannedRepairsAnnually,
     expectedResponseRate,
@@ -362,5 +409,6 @@ export const getCalculation = (
     avoidedAnnualCostOfProductWasteAndCleanup,
     directAnnualCostOfUnplannedDowntime,
     projectedReductionInAnnualCosts,
+    benefitsByYear,
   };
 };

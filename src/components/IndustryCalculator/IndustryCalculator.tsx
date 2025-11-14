@@ -4,7 +4,13 @@ import Calculator from "./Calculator/Calculator";
 import IndustryDefaults from "./IndustryDefaults/IndustryDefaults";
 import { getCalculation } from "./Calculator/types";
 import { Button } from "../ui/button";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation } from "swiper/modules";
+
+import "swiper/css";
+import "swiper/css/navigation";
+import BarChart from "../BarChart/BarChart";
 
 const IndustryCalculator = () => {
   const {
@@ -17,6 +23,7 @@ const IndustryCalculator = () => {
   } = useAppSelector((state) => state.calculator);
 
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const swiperRef = useRef<any>(null);
 
   const {
     expectedNumberOfUnplannedRepairsAnnually,
@@ -120,20 +127,72 @@ const IndustryCalculator = () => {
 
   return (
     <div className="p-8">
-      <main className="flex gap-8 max-w-[1920px] mx-auto ">
+      <main className="flex gap-8 max-w-[1920px]">
         <section className="max-w-[480px] flex flex-col gap-8 flex-1">
           <Calculator />
           <IndustryDefaults />
         </section>
         <section className="w-full flex-1 min-w-0">
           <div className="w-full h-full min-h-[400px]">
-            <SavingsChart />
+            <Swiper
+              slidesPerView={1}
+              modules={[Navigation]}
+              navigation={{
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+              }}
+              allowTouchMove={false}
+              simulateTouch={false}
+              onSwiper={(swiper) => {
+                swiperRef.current = swiper;
+              }}
+              className="h-full"
+            >
+              <SwiperSlide>
+                <SavingsChart />
+              </SwiperSlide>
+              <SwiperSlide>
+                <BarChart />
+              </SwiperSlide>
+              <button className="swiper-button-prev left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg">
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                    color="#000"
+                  />
+                </svg>
+              </button>
+              <button className="swiper-button-next right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg">
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                    color="#000"
+                  />
+                </svg>
+              </button>
+            </Swiper>
           </div>
         </section>
       </main>
       <Button
         onClick={handleToggleDetails}
-        className="font-light w-full bg-neutral-700 mt-5"
+        className="font-light w-full bg-neutral-700 mt-5 max-w-[1920px]"
       >
         {isDetailsOpen ? "Hide details 	↑" : "Expand details ↓"}
       </Button>

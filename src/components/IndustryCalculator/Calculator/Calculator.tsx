@@ -16,6 +16,7 @@ import {
   MaintenanceStrategyItem,
 } from "@/lib/store/calculator/calculatorSlice";
 import { ChangeEvent } from "react";
+import CustomInput from "@/components/Shared/CustomInput/CustomInput";
 
 const Calculator = () => {
   const { industry, numberRotatingAssets, maintenanceStrategy } =
@@ -42,10 +43,8 @@ const Calculator = () => {
     dispatch(handleChangeMaintenanceStrategy(maintenance));
   };
 
-  const handleChangeNumberOfRotatingAssets = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    dispatch(handleChangeRotatingAssets(Number(event.target.value)));
+  const handleChangeNumberOfRotatingAssets = (value: string) => {
+    dispatch(handleChangeRotatingAssets(Number(value)));
   };
 
   return (
@@ -58,13 +57,10 @@ const Calculator = () => {
         placeholder="Industry"
       />
       <label className="block">
-        <span>Number of Rotating Assets</span>
-        <Input
-          value={numberRotatingAssets}
+        <span className="mb-2">Number of Rotating Assets</span>
+        <CustomInput
+          value={String(numberRotatingAssets)}
           onChange={handleChangeNumberOfRotatingAssets}
-          className="block mt-2"
-          type="number"
-          placeholder="Number"
         />
       </label>
       <CustomSelect<MaintenanceStrategyItem>
