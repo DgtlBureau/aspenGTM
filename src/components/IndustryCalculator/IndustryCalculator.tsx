@@ -24,6 +24,9 @@ const IndustryCalculator = () => {
 
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const swiperRef = useRef<any>(null);
+  const [currentChart, setCurrentChart] = useState<"savings" | "bar">(
+    "savings"
+  );
 
   const {
     expectedNumberOfUnplannedRepairsAnnually,
@@ -125,38 +128,38 @@ const IndustryCalculator = () => {
     },
   ];
 
+  const handleNextChart = () => {
+    setCurrentChart(currentChart === "savings" ? "bar" : "savings");
+  };
+
+  const handlePrevChart = () => {
+    setCurrentChart(currentChart === "savings" ? "bar" : "savings");
+  };
+
   return (
     <div className="p-8">
-      <main className="flex gap-8 max-w-[1920px]">
-        <section className="max-w-[480px] flex flex-col gap-8 flex-1">
-          <Calculator />
-          <IndustryDefaults />
-        </section>
-        <section className="w-full flex-1 min-w-0">
-          <div className="w-full h-full min-h-[400px]">
-            <Swiper
-              slidesPerView={1}
-              modules={[Navigation]}
-              navigation={{
-                nextEl: ".swiper-button-next",
-                prevEl: ".swiper-button-prev",
-              }}
-              allowTouchMove={false}
-              simulateTouch={false}
-              onSwiper={(swiper) => {
-                swiperRef.current = swiper;
-              }}
-              className="h-full"
-            >
-              <SwiperSlide>
-                <SavingsChart />
-              </SwiperSlide>
-              <SwiperSlide>
-                <BarChart />
-              </SwiperSlide>
-              <button className="swiper-button-prev left-4 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg">
+      <div className="p-8">
+        <main className="flex flex-col xl:flex-row gap-8 max-w-[1920px]">
+          <section className="xl:max-w-[480px] w-full flex flex-col gap-8 flex-1">
+            <Calculator />
+            <IndustryDefaults />
+          </section>
+          <section className="w-full flex-1 min-w-0">
+            <div className="w-full h-full relative bg-gray-50 rounded-lg border">
+              <div className="w-full h-full p-4">
+                {currentChart === "savings" ? (
+                  <SavingsChart key="savings-chart" />
+                ) : (
+                  <BarChart key="bar-chart" />
+                )}
+              </div>
+
+              <button
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 transition-colors border"
+                onClick={handlePrevChart}
+              >
                 <svg
-                  className="w-6 h-6"
+                  className="w-5 h-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -166,13 +169,15 @@ const IndustryCalculator = () => {
                     strokeLinejoin="round"
                     strokeWidth={2}
                     d="M15 19l-7-7 7-7"
-                    color="#000"
                   />
                 </svg>
               </button>
-              <button className="swiper-button-next right-4 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg">
+              <button
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 transition-colors border"
+                onClick={handleNextChart}
+              >
                 <svg
-                  className="w-6 h-6"
+                  className="w-5 h-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -182,37 +187,53 @@ const IndustryCalculator = () => {
                     strokeLinejoin="round"
                     strokeWidth={2}
                     d="M9 5l7 7-7 7"
-                    color="#000"
                   />
                 </svg>
               </button>
-            </Swiper>
-          </div>
-        </section>
-      </main>
-      <Button
-        onClick={handleToggleDetails}
-        className="font-light w-full bg-neutral-700 mt-5 max-w-[1920px]"
-      >
-        {isDetailsOpen ? "Hide details 	↑" : "Expand details ↓"}
-      </Button>
-      {isDetailsOpen && (
-        <>
-          <h4 className="font-medium text-2xl mt-5">
-            {maintenanceStrategy.display_name}
-          </h4>
-          <section className="grid grid-cols-2 mt-2 bg-neutral-200 gap-px border border-neutral-200">
-            {calculationData.map((item) => {
-              return (
-                <React.Fragment key={item.id}>
-                  <span className="bg-white p-2">{item.name}</span>
-                  <span className="bg-white p-2">{item.value}</span>
-                </React.Fragment>
-              );
-            })}
+
+              <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+                <button
+                  className={`w-3 h-3 rounded-full ${
+                    currentChart === "savings"
+                      ? "bg-neutral-400"
+                      : "bg-gray-300"
+                  }`}
+                  onClick={() => setCurrentChart("savings")}
+                />
+                <button
+                  className={`w-3 h-3 rounded-full ${
+                    currentChart === "bar" ? "bg-neutral-400" : "bg-gray-300"
+                  }`}
+                  onClick={() => setCurrentChart("bar")}
+                />
+              </div>
+            </div>
           </section>
-        </>
-      )}
+        </main>
+        <Button
+          onClick={handleToggleDetails}
+          className="font-light w-full bg-neutral-700 mt-5 max-w-[1920px]"
+        >
+          {isDetailsOpen ? "Hide details 	↑" : "Expand details ↓"}
+        </Button>
+        {isDetailsOpen && (
+          <>
+            <h4 className="font-medium text-2xl mt-5">
+              {maintenanceStrategy.display_name}
+            </h4>
+            <section className="grid grid-cols-2 mt-2 bg-neutral-200 gap-px border border-neutral-200">
+              {calculationData.map((item) => {
+                return (
+                  <React.Fragment key={item.id}>
+                    <span className="bg-white p-2">{item.name}</span>
+                    <span className="bg-white p-2">{item.value}</span>
+                  </React.Fragment>
+                );
+              })}
+            </section>
+          </>
+        )}
+      </div>
     </div>
   );
 };
